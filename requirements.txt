@@ -1,0 +1,7 @@
+# Tested target: Python 3.11 on Windows 10/11 (64-bit). See README for why 3.11.
+flask==3.0.3
+mediapipe==0.10.14
+opencv-contrib-python==4.10.0.84
+numpy==1.26.4
+pyautogui==0.9.54
+pytest==8.3.2

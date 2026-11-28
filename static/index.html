@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GestureFlow AI</title>
+<style>
+:root{--bg:#070812;--card:#10132b;--line:#26306b;--cy:#22e5ff;--bl:#4d7cff;--vi:#a855f7;--tx:#e8ecff;--mu:#8b93c9;--ok:#2ee59d;--bad:#ff4d6d;--warn:#ffc24d}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:var(--bg) linear-gradient(rgba(77,124,255,.05) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(77,124,255,.05) 1px,transparent 1px) 0 0/44px 44px;color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);background:#0a0c20}
+h1{margin:0;font-size:19px;letter-spacing:.14em;background:linear-gradient(90deg,var(--cy),var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{display:flex;gap:7px;align-items:center;padding:4px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:12px;color:var(--mu)}
+.pill i{width:8px;height:8px;border-radius:50%;background:#555}.pill.on i{background:var(--ok)}.pill.warn i{background:var(--warn)}.pill.bad i{background:var(--bad)}.pill.on,.pill.warn,.pill.bad{color:var(--tx)}
+main{display:grid;gap:14px;padding:16px 20px;grid-template-columns:1fr;max-width:1650px;margin:auto}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr}}@media(min-width:1300px){main{grid-template-columns:minmax(360px,1fr) minmax(360px,1fr) minmax(330px,.95fr)}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.card.hl{border-color:var(--cy);box-shadow:0 0 18px rgba(34,229,255,.18)}
+h2{margin:0 0 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+.cam{aspect-ratio:4/3;background:#04040a;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:var(--mu);text-align:center;border:1px solid var(--line)}.cam img{width:100%;height:100%;object-fit:cover}
+button,select,input{font:inherit;color:var(--tx)}
+button{cursor:pointer;background:#1a2150;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+button:hover,.hov{background:#223070;border-color:var(--cy)}button.off{opacity:.45}button:disabled{cursor:not-allowed}
+.big{width:100%;margin-top:10px;padding:15px;font-size:17px;font-weight:700;letter-spacing:.1em;background:linear-gradient(90deg,#1b6dff,#8b3dff);border:0}.big.running{background:linear-gradient(90deg,#16a37a,#1b8bff)}
+.stop{width:100%;margin-top:8px;background:#3a1020;border-color:var(--bad);color:#ffd2da;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.banner{font-size:22px;font-weight:800;letter-spacing:.08em}.banner.cur{color:var(--vi)}.banner.scr{color:var(--cy)}.hint{color:var(--mu);font-size:13px;margin-top:2px}
+.g{font-size:28px;font-weight:700;letter-spacing:.06em}.sub{color:var(--mu);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0e24;font-size:12px}.chip.hot{border-color:var(--ok);color:var(--ok)}.chip.bad{border-color:var(--bad);color:var(--bad)}
+.bar{height:7px;background:#151834;border-radius:9px;overflow:hidden;margin:6px 0}.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--cy))}
+.hist{display:flex;flex-wrap:wrap;gap:6px;min-height:24px}.hist span{background:#0b0e24;border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tile{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#0b0e24}.tile b{display:block;font-size:13px}.tile span{font-size:12px;color:var(--mu)}.tile em{font-size:24px;font-style:normal}
+.tile.done{border-color:var(--ok);background:#0d2a22}.tile.done:after{content:"✔";margin-left:auto;color:var(--ok);font-weight:700}
+#preview{min-height:60px;padding:10px 12px;background:#05060f;border:1px solid var(--cy);border-radius:10px;font:18px Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+#preview:after{content:"▍";color:var(--cy)}
+#kb{display:grid;gap:6px;margin-top:10px}.kr{display:flex;gap:6px}.kr button{flex:1;min-width:0;padding:10px 0;font-weight:600}
+.large .kr button{padding:19px 0;font-size:20px}.kr .w2{flex:2}.kr .w5{flex:5}.kr button.on{background:var(--vi);border-color:var(--vi)}.kr button.go{border-color:var(--ok);background:#0d2a22}.kr button.flash{background:var(--cy);color:#001}
+.set{display:grid;grid-template-columns:140px 1fr 46px;gap:8px;align-items:center;margin:5px 0;font-size:12px}.set input[type=range]{width:100%;accent-color:var(--cy)}.set output{color:var(--cy);text-align:right}
+select,input[type=text]{background:#0b0d24;border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+.practice{height:100px;overflow:auto;border:1px dashed var(--line);border-radius:10px;padding:8px;color:var(--mu);font-size:12px}
+#log{max-height:100px;overflow:auto;font:12px Consolas,monospace;color:var(--mu)}
+#flash{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0d2a22;border:2px solid var(--ok);border-radius:14px;padding:10px 26px;font-size:26px;font-weight:800;opacity:0;pointer-events:none;z-index:70;transition:opacity .15s}#flash.show{opacity:1}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#12153a;border:1px solid var(--cy);border-radius:12px;padding:9px 16px;opacity:0;pointer-events:none;z-index:60;max-width:90vw;transition:opacity .2s}#toast.show{opacity:1}
+#vc{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid var(--cy);border-radius:50%;pointer-events:none;z-index:99;will-change:transform}
+#vc:after{content:"";position:absolute;inset:9px;background:var(--cy);border-radius:50%}#vc.armed{border-color:var(--ok)}#vc.pressed{border-color:var(--bad);background:rgba(255,77,109,.5)}
+.ring{position:fixed;width:20px;height:20px;margin:-10px;border:2px solid var(--ok);border-radius:50%;pointer-events:none;z-index:98;animation:rg .45s forwards}@keyframes rg{to{transform:scale(3);opacity:0}}
+</style></head><body>
+<div id="vc" hidden></div><div id="flash"></div><div id="toast"></div>
+<header><h1>GESTUREFLOW AI</h1>
+<div class="pills"><div class="pill" id="pCam"><i></i><span>Camera</span></div><div class="pill" id="pDesk"><i></i><span>Safe mode</span></div></div></header>
+<main>
+<div class="col">
+ <div class="card hl"><h2>Live camera</h2>
+  <div class="cam" id="cam"><div>Camera is off.<br><span class="sub">Press START. Video stays on this computer and is never saved.</span></div></div>
+  <button class="big" id="start">START TRACKING</button>
+  <button class="stop" id="estop">■ EMERGENCY STOP (Esc)</button>
+  <div class="row" style="margin-top:8px"><button id="desk">Enable Desktop Control…</button><button id="cal">Calibrate cursor (5 s)</button></div>
+  <div class="sub" id="status" style="margin-top:8px"></div></div>
+ <div class="card"><h2>What I see</h2>
+  <div class="g" id="gest">—</div><div class="sub" id="hand">No hand</div>
+  <div class="chips"><span class="chip" id="cFing">finger: —</span><span class="chip" id="cPause">playing</span><span class="chip" id="cClick">click: n/a</span></div>
+  <div class="bar"><b id="conf"></b></div><div class="sub">Confidence = MediaPipe's own score, not a guarantee · <span id="fps">0</span> fps</div>
+  <h2 style="margin-top:12px">Recent</h2><div class="hist" id="hist"></div></div>
+</div>
+<div class="col">
+ <div class="card hl"><div class="banner scr">HANDS-FREE CONTROL</div><div class="hint">No modes: everything works at once. Point to move the cursor, tap-pinch to click, pinch and move your hand up / down to drag a page, fold / straighten your index finger to scroll (Shorts, Reels).</div></div>
+ <div class="card"><h2>Gestures — each one ticks when I recognise it</h2><div class="tiles" id="tiles"></div></div>
+ <div class="card"><h2>Practice area (safe mode)</h2><div class="practice" id="prac"><script>document.write(Array.from({length:30},(_,i)=>'<p>Practice line '+(i+1)+'</p>').join(''))</script></div></div>
+</div>
+<div class="col">
+ <div class="card"><h2>Hands-free typing (point, then tap-pinch a key)</h2><div id="preview"></div><div id="kb"></div>
+  <div class="row" style="margin-top:10px"><select id="site"><option value="youtube">Enter → search YouTube</option><option value="google">Enter → search Google</option><option value="instagram">Enter → Instagram (hashtag)</option></select>
+  <button id="send" title="Types into the window that has focus. Needs Desktop Control.">Type into active window</button><button id="large">Large keys: off</button></div></div>
+ <div class="card"><h2>Website navigation</h2>
+  <div class="row"><button data-act="back">◀ Back</button><button data-act="forward">Forward ▶</button><button data-act="refresh">⟳</button><button data-act="fullscreen">⛶</button></div>
+  <div class="row" style="margin-top:8px"><button data-url="https://www.youtube.com">YouTube</button><button data-url="https://www.google.com">Google</button><button data-url="https://www.instagram.com">Instagram</button><button data-act="play_pause">⏯</button><button data-act="mute">Mute</button></div>
+  <div class="row" style="margin-top:8px"><input type="text" id="addr" placeholder="Website address, e.g. youtube.com"><button id="go" style="flex:0 0 64px">Go</button></div>
+  <div class="row" style="margin-top:8px"><button id="tscroll">Test scroll (starts in 3 s)</button></div>
+  <div class="sub" style="margin-top:8px">Greyed buttons need Desktop Control. YouTube / Instagram / Go open a new tab in your normal browser.</div></div>
+ <div class="card"><h2>Settings</h2><div id="sliders"></div>
+  <div class="set"><span>Phone-style direction</span><input type="checkbox" id="invert" style="width:auto"><span></span></div>
+  <div class="set"><span>Scroll method</span><select id="via" style="grid-column:span 2"><option value="wheel">Mouse wheel (page under pointer)</option><option value="keys">Keyboard Page Up / Down (focused window)</option></select></div>
+  <div class="set"><span>Pointer to screen centre</span><input type="checkbox" id="ctr" style="width:auto"><span></span></div>
+  <div class="set"><span>Show action text</span><input type="checkbox" id="showText" style="width:auto"><span></span></div>
+  <div class="set"><span>Hand</span><select id="handSel" style="grid-column:span 2"><option value="any">Any hand</option><option>Left</option><option>Right</option></select></div></div>
+ <div class="card"><h2>Log</h2><div id="log"></div></div>
+</div></main>
+<script>
+const TOKEN="__TOKEN__",$=s=>document.querySelector(s);let S={},cfg=null,running=false,lastHover=null;
+const api=(p,b)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json','X-GF-Token':TOKEN},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>({ok:false,error:'Server not reachable'}));
+let tt,ft;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
+const flash=m=>{const f=$('#flash');f.textContent=m;f.classList.add('show');clearTimeout(ft);ft=setTimeout(()=>f.classList.remove('show'),900)};
+function log(m){const l=$('#log');l.insertAdjacentHTML('afterbegin','<div>'+new Date().toLocaleTimeString()+' '+m+'</div>');while(l.children.length>30)l.lastChild.remove()}
+const pill=(id,cls,txt)=>{const e=$(id);e.className='pill '+cls;e.lastChild.textContent=txt};
+/* ---- gesture tiles ---- */
+const TILES=[['up','☝','Straighten index finger','scroll UP'],['down','☝','Fold index finger','scroll DOWN'],['left','✌','Peace sign, move hand left','scroll LEFT'],['right','✌','Peace sign, move hand right','scroll RIGHT'],['pause','✊','Hold a fist ~1.5 s','pause video'],['resume','✋','Open palm','resume video'],['drag','🤏','Pinch + move hand up / down','drag a web page'],['point','☝','Point with index finger','move the cursor'],['click','🤏','Quick pinch tap while pointing','click']];
+$('#tiles').innerHTML=TILES.map(([id,e,t,d])=>`<div class="tile" id="t_${id}"><em>${e}</em><div><b>${t}</b><span>${d}</span></div></div>`).join('');
+const tileOf=e=>e.type==='drag'?'drag':e.type==='scroll'?(e.value<0?'up':'down'):e.type==='hscroll'?(e.value<0?'left':'right'):({pause:'pause',resume:'resume',click:'click'})[e.type];
+/* ---- virtual keyboard ---- */
+let text='',shift=false,lastKey=['',0];
+const layout=["1234567890".split(''),"QWERTYUIOP".split(''),"ASDFGHJKL".split(''),"ZXCVBNM".split('').concat(['⌫']),[".",",","?","!","-","'","@","/",":","&"],["⇧","SPACE","CLEAR","ENTER"]];
+function buildKb(){const kb=$('#kb');kb.innerHTML='';layout.forEach(r=>{const d=document.createElement('div');d.className='kr';r.forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=k;b.className={SPACE:'w5',ENTER:'w2 go','⇧':'w2',CLEAR:'w2'}[k]||'';d.append(b)});kb.append(d)});refreshKb()}
+function refreshKb(){document.querySelectorAll('#kb button').forEach(b=>{const k=b.dataset.k;if(/^[A-Z]$/.test(k))b.textContent=shift?k:k.toLowerCase();if(k==='⇧')b.classList.toggle('on',shift)});$('#preview').textContent=text}
+function press(k){const n=performance.now();if(lastKey[0]===k&&n-lastKey[1]<250)return;lastKey=[k,n];
+ if(k==='⌫')text=text.slice(0,-1);else if(k==='SPACE')text+=' ';else if(k==='CLEAR')text='';else if(k==='⇧')shift=!shift;
+ else if(k==='ENTER'){if(text.trim())api('/api/search',{q:text,site:$('#site').value}).then(r=>r.ok?toast('Opened search in your browser'):toast(r.error))}
+ else{text+=/^[A-Z]$/.test(k)&&!shift?k.toLowerCase():k;if(shift&&/^[A-Z]$/.test(k))shift=false}
+ text=text.slice(0,200);refreshKb()}
+$('#kb').addEventListener('click',e=>{const b=e.target.closest('button');if(b){press(b.dataset.k);b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),160)}});
+$('#send').onclick=async()=>{const r=await api('/api/type',{text,enter:true});toast(r.ok?'Typed into active window':r.error)};
+$('#large').onclick=e=>{const on=$('#kb').classList.toggle('large');e.target.textContent='Large keys: '+(on?'on':'off')};
+/* ---- navigation / controls ---- */
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{const r=await api('/api/action',{name:b.dataset.act});if(!r.ok)toast(r.error||'Not sent')});
+document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>api('/api/open',{url:b.dataset.url}));
+$('#go').onclick=async()=>{const r=await api('/api/open',{url:$('#addr').value});if(!r.ok)toast(r.error)};
+$('#start').onclick=async()=>{const was=running;await api('/api/tracking',{on:!was});if(!was)$('#cam').innerHTML='<img alt="live camera" src="/video_feed?'+Date.now()+'">'};
+$('#estop').onclick=()=>api('/api/emergency').then(()=>toast('Emergency stop'));
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#estop').click()});
+$('#desk').onclick=async()=>{if(S.desktop){await api('/api/mode',{mode:'safe'});return}
+ if(!confirm('Desktop Control lets GestureFlow move your REAL mouse, click, scroll and press keys in ANY window while tracking is on.\n\nIt only runs on this computer. Stop any time with Esc, the red button, or by moving your mouse to the top-left screen corner.\n\nEnable?'))return;
+ const r=await api('/api/mode',{mode:'desktop',consent:true});toast(r.ok?'Desktop control ON':r.error)};
+$('#tscroll').onclick=async()=>{const r=await api('/api/testscroll');toast(r.ok?'Switch to your YouTube / Google tab now: it scrolls down in 3 seconds.':r.error)};
+$('#cal').onclick=async()=>{const r=await api('/api/calibrate');toast(r.ok?'Sweep your pointing hand over a comfortable area…':r.error)};
+/* ---- settings ---- */
+const SL=[['scroll_gain','Scroll speed',10,150,5],['pause_hold_ms','Fist pause hold (ms)',800,3000,100],['sensitivity','Cursor sensitivity',.5,3,.1],['smoothing','Cursor smoothing',.3,5,.1]];
+let sv;const save=p=>{clearTimeout(sv);sv=setTimeout(async()=>{const r=await api('/api/settings',p);if(r.settings)cfg=r.settings},120)};
+fetch('/api/settings').then(r=>r.json()).then(r=>{cfg=r.settings;
+ $('#sliders').innerHTML=SL.map(([k,l,a,b,s])=>`<div class="set"><span>${l}</span><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"><output id="o_${k}">${cfg[k]}</output></div>`).join('');
+ SL.forEach(([k])=>{const i=$('#s_'+k);i.oninput=()=>{$('#o_'+k).textContent=i.value;save({[k]:+i.value})}});
+ $('#invert').checked=cfg.invert;$('#showText').checked=cfg.show_text;$('#via').value=cfg.scroll_via;$('#ctr').checked=cfg.scroll_center;$('#handSel').value=cfg.hand;
+ $('#invert').onchange=e=>save({invert:e.target.checked});$('#showText').onchange=e=>save({show_text:e.target.checked});$('#via').onchange=e=>save({scroll_via:e.target.value});$('#ctr').onchange=e=>save({scroll_center:e.target.checked});$('#handSel').onchange=e=>save({hand:e.target.value})});
+/* ---- live state ---- */
+const target=(x,y)=>document.elementFromPoint(x,y)?.closest('button,a,input,select');
+const hover=el=>{if(lastHover&&lastHover!==el)lastHover.classList.remove('hov');if(el)el.classList.add('hov');lastHover=el};
+function render(s){S=s;running=s.status==='running'||s.status==='starting';
+ pill('#pCam',...({running:['on','Camera live'],starting:['warn','Starting…'],error:['bad','Camera error'],stopped:['','Camera off']}[s.status]||['','—']));
+ $('#start').textContent=running?'STOP TRACKING':'START TRACKING';$('#start').classList.toggle('running',running);
+ $('#status').textContent=s.error||(s.status==='running'&&s.lost?'Show your hand to the camera.':(running?(s.desktop?'Desktop Control ON: scrolling goes to the window under your mouse pointer.':'Safe mode: gestures only scroll this page. Press Enable Desktop Control to scroll YouTube / Instagram.'):''));
+ if(!running&&$('#cam img'))$('#cam').innerHTML='<div>'+(s.error?'⚠ '+s.error:'Camera is off.')+'</div>';
+ pill('#pDesk',s.desktop?'warn':'on',s.desktop?'DESKTOP CONTROL ON':'Safe mode');
+ $('#desk').textContent=s.desktop?'Disable Desktop Control':'Enable Desktop Control…';
+ document.querySelectorAll('[data-act]').forEach(b=>{b.classList.toggle('off',!s.desktop);b.disabled=!s.desktop});$('#send').classList.toggle('off',!s.desktop);$('#tscroll').disabled=!s.desktop;$('#tscroll').classList.toggle('off',!s.desktop);
+ if(s.gesture==='POINT'){const tp=$('#t_point');tp&&tp.classList.add('done')}
+ $('#gest').textContent=s.gesture?s.gesture.replace('_',' '):'—';$('#hand').textContent=s.hand?s.hand+' hand':'No hand';
+ const f=$('#cFing');f.textContent='finger: '+(s.finger||'—');f.className='chip'+(s.finger?' hot':'');
+ const p=$('#cPause');p.textContent=s.paused?'PAUSED':'playing';p.className='chip'+(s.paused?' bad':'');
+ $('#cClick').textContent=s.dragging?'dragging page':s.pressed?'pinch: held':s.armed?'pointing: ready':'idle';
+ $('#conf').style.width=Math.round((s.confidence||0)*100)+'%';$('#fps').textContent=s.fps||0;
+ $('#hist').innerHTML=(s.history||[]).map(h=>`<span>${h.t} ${h.g}</span>`).join('');
+ const vc=$('#vc');
+ if(s.cursor&&!s.desktop&&running){const x=s.cursor[0]*innerWidth,y=s.cursor[1]*innerHeight;vc.hidden=false;vc.style.transform=`translate(${x}px,${y}px)`;vc.className=s.pressed?'pressed':s.armed?'armed':'';hover(target(x,y))}else{vc.hidden=true;hover(null)}
+ (s.events||[]).forEach(e=>{
+  if(e.type==='error'||e.type==='info'){toast(e.message);log(e.message);return}
+  if(e.text&&cfg&&cfg.show_text){flash(e.text);log(e.text+(e.sent?'':' (safe mode: not sent)'))}
+  const id=tileOf(e);if(id){const t=$('#t_'+id);t&&t.classList.add('done')}
+  if(e.type==='click'&&!s.desktop&&(e.value||s.cursor)){const p=e.value||s.cursor,x=p[0]*innerWidth,y=p[1]*innerHeight,el=target(x,y);
+   document.body.insertAdjacentHTML('beforeend',`<div class="ring" style="left:${x}px;top:${y}px"></div>`);setTimeout(()=>document.querySelector('.ring')?.remove(),500);
+   if(el){el.focus&&el.focus();el.click()}}
+  else if((e.type==='scroll'||e.type==='drag')&&!e.sent){$('#prac').scrollBy(0,e.value*30);scrollBy(0,e.value*30)}
+  else if(e.type==='hscroll'&&!e.sent){$('#prac').scrollBy(e.value*30,0);scrollBy(e.value*30,0)}});
+}
+buildKb();
+const es=new EventSource('/api/stream');es.onmessage=e=>render(JSON.parse(e.data));es.onerror=()=>pill('#pCam','bad','Server offline');
+</script></body></html>
